@@ -1,0 +1,9 @@
+{"name": "get_root", "method": "GET", "path": "/"}
+{"name": "get_admin_localhost", "method": "GET", "path": "/admin"}
+{"name": "get_ping", "method": "GET", "path": "/api/ping"}
+{"name": "get_info", "method": "GET", "path": "/api/info"}
+{"name": "get_telemetry", "method": "GET", "path": "/api/telemetry"}
+{"name": "get_qr_http", "method": "GET", "path": "/api/qr?https=false"}
+{"name": "post_telemetry", "method": "POST", "path": "/api/telemetry", "headers": {"Content-Type": "application/json"}, "body": "{\"type\":\"test\",\"dx\":1,\"dy\":2}"}
+{"name": "post_settings_invalid_json", "method": "POST", "path": "/api/settings", "headers": {"Content-Type": "application/json"}, "body": "{bad_json"}
+{"name": "get_not_found", "method": "GET", "path": "/nonexistent-route"}

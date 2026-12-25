@@ -5,6 +5,8 @@ package-lock.json
 *.pfx
 *.apk
 *.exe
+dist_installer/
+rust/app/target/
 android/.gradle/
 android/build/
 android/app/build/

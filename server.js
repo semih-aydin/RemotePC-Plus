@@ -125,7 +125,11 @@ function requireLocalhost(req, res, next) {
     const ip = req.socket.remoteAddress || '';
     const isLocal = ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
     if (!isLocal) {
-        return res.status(403).json({ success: false, error: 'Bu uca yalnizca yerel bilgisayardan (localhost) erisilebilir.' });
+        return res.status(403).json({
+            success: false,
+            code: 'LOCALHOST_ONLY',
+            error: 'Bu uca yalnizca yerel bilgisayardan (localhost) erisilebilir.'
+        });
     }
     next();
 }
@@ -522,7 +526,7 @@ app.post('/api/settings', requireLocalhost, (req, res) => {
 
         res.json({ success: true, settings: monitorManager.settings });
     } catch (err) {
-        res.status(500).json({ success: false, error: err.message });
+        res.status(500).json({ success: false, code: 'SETTINGS_SAVE_FAILED', error: err.message });
     }
 });
 
@@ -559,8 +563,20 @@ app.get('/api/qr', async (req, res) => {
         });
         res.json({ url: targetUrl, qr: qrSvg });
     } catch (e) {
-        res.status(500).send('QR olusturulamadi');
+        res.status(500).json({ success: false, code: 'QR_GENERATION_FAILED', error: 'QR olusturulamadi' });
     }
+});
+
+// JSON govde ayristirma hatasi icin ayri hata kodu
+app.use((err, req, res, next) => {
+    if (err && err.type === 'entity.parse.failed') {
+        return res.status(400).json({
+            success: false,
+            code: 'INVALID_JSON',
+            error: 'Gecersiz JSON govdesi'
+        });
+    }
+    next(err);
 });
 
 // Yonlendirmeler

@@ -18,15 +18,14 @@
 
 | Platform | Package | Requirements |
 | :--- | :--- | :--- |
-| **Windows** | [`RemotePC-Plus-Windows.zip`](https://github.com/semih-aydin/RemotePC-Plus/releases/latest) | Windows 10 / 11 (x64) |
+| **Windows Installer** | [`RemotePCPlus-Setup.exe`](https://github.com/semih-aydin/RemotePC-Plus/releases/latest) | Windows 10 / 11 (x64) |
+| **Windows Portable** | [`RemotePCPlus-Portable.exe`](https://github.com/semih-aydin/RemotePC-Plus/releases/latest) | Windows 10 / 11 (x64, 1.5 MB) |
 | **Android** | [`RemotePC-Plus-Android.apk`](https://github.com/semih-aydin/RemotePC-Plus/releases/latest) | Android 7.0+ |
 
 ### Setup
 
-1. **Windows:** Extract `RemotePC-Plus-Windows.zip` and launch `RemotePCPlus.exe`. The app runs in the system tray; double-click the tray icon to open the Control Center.
+1. **Windows:** Run `RemotePCPlus-Setup.exe` (includes auto-start on boot, firewall rules, and shortcuts) — or launch `RemotePCPlus-Portable.exe` directly in the system tray. Double-click the tray icon to open the Control Center.
 2. **Android:** Install `RemotePC-Plus-Android.apk` and open it on the same Wi-Fi network. Your PC is discovered automatically via LAN broadcast.
-
-> **Firewall:** On first launch, use **Tray Menu → Güvenlik Duvarını Ayarla** to allow TCP `5000`/`5443` and UDP `5055`.
 
 ---
 

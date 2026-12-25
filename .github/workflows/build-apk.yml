@@ -1,4 +1,4 @@
-name: Build & Release (Android APK + Windows Portable)
+name: Build & Release (Android APK + Rust Windows Setup)
 
 on:
   push:
@@ -44,50 +44,46 @@ jobs:
           retention-days: 30
 
   build-windows:
-    name: Build Windows Portable ZIP
+    name: Build Rust Windows Binary & Setup Installer
     runs-on: windows-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install production dependencies
-        run: npm install --omit=dev
-
-      - name: Compile RemotePCPlus.exe (System Tray)
-        shell: cmd
+      - name: Set up Rust (GNU toolchain with windres)
         run: |
-          "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /utf8output /win32icon:"tray\app.ico" /out:"RemotePCPlus.exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll "tray\RemotePCPlusTray.cs"
+          rustup toolchain install stable-x86_64-pc-windows-gnu
+          rustup default stable-x86_64-pc-windows-gnu
+          rustup component add clippy rustfmt
 
-      - name: Assemble Portable Windows Package (Zero-Install)
+      - name: Run Rust unit tests & clippy
+        working-directory: rust/app
+        run: |
+          cargo test
+          cargo clippy -- -D warnings
+
+      - name: Build Pure Rust Release Binary (1.5 MB)
+        working-directory: rust/app
+        run: cargo build --release
+
+      - name: Build Inno Setup Installer (RemotePCPlus-Setup.exe)
         shell: pwsh
         run: |
-          $dist = "dist_win\RemotePC-Plus"
-          New-Item -ItemType Directory -Force -Path "$dist\runtime", "$dist\scripts" | Out-Null
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc "installer\RemotePCPlus.iss"
+          Copy-Item "rust\app\target\release\RemotePCPlus.exe" "RemotePCPlus-Portable.exe"
 
-          # Copy portable node.exe so users never need to install Node.js
-          $nodePath = (Get-Command node).Source
-          Copy-Item $nodePath "$dist\runtime\node.exe"
-
-          # Copy app files
-          Copy-Item "RemotePCPlus.exe", "server.js", "win32_api.js", "monitor_manager.js", "app_detector.js", "settings.json", "package.json" "$dist\"
-          Copy-Item "scripts\firewall_setup.bat" "$dist\scripts\"
-          Copy-Item -Recurse "public" "$dist\public"
-          Copy-Item -Recurse "node_modules" "$dist\node_modules"
-
-          # Create ZIP
-          Compress-Archive -Path "$dist\*" -DestinationPath "RemotePC-Plus-Windows.zip" -Force
-
-      - name: Upload Windows Portable artifact
+      - name: Upload Windows Setup & Portable artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: RemotePC-Plus-Windows-Portable
-          path: RemotePC-Plus-Windows.zip
+          name: RemotePC-Plus-Windows
+          path: |
+            dist_installer/RemotePCPlus-Setup.exe
+            RemotePCPlus-Portable.exe
           retention-days: 30
 
   publish-release:
@@ -102,10 +98,10 @@ jobs:
         with:
           name: RemotePC-Plus-Android-APK
 
-      - name: Download Windows Portable ZIP
+      - name: Download Windows Artifacts
         uses: actions/download-artifact@v4
         with:
-          name: RemotePC-Plus-Windows-Portable
+          name: RemotePC-Plus-Windows
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -114,8 +110,10 @@ jobs:
           body: |
             ### Downloads
 
-            - **Windows:** `RemotePC-Plus-Windows.zip` — Extract and run `RemotePCPlus.exe`.
-            - **Android:** `RemotePC-Plus-Android.apk` — Install on Android 7.0+ and pair automatically over Wi-Fi.
+            - **Windows Installer:** `RemotePCPlus-Setup.exe` — Modern setup wizard with auto-start on boot, firewall configuration, and Start Menu / Desktop shortcuts.
+            - **Windows Portable:** `RemotePCPlus-Portable.exe` — Standalone 1.5 MB Rust executable (zero dependencies, runs directly in the system tray).
+            - **Android:** `RemotePC-Plus-Android.apk` — Native Android client (auto-discovers PC over Wi-Fi, supports English & Turkish).
           files: |
             RemotePC-Plus-Android.apk
-            RemotePC-Plus-Windows.zip
+            dist_installer/RemotePCPlus-Setup.exe
+            RemotePCPlus-Portable.exe

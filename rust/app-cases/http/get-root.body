@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RemotePC+</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+    <link rel="apple-touch-icon" href="/assets/logo.svg">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#000000">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div id="app-root">
+        <!-- Üst Bar -->
+        <header class="top-bar">
+            <div class="logo">
+                <img src="/assets/logo.svg" alt="RemotePC+" style="width:22px; height:22px; border-radius:6px; display:block;">
+                <span>RemotePC+</span>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" data-mode="touchpad"><i class="fas fa-mouse"></i> Touchpad</button>
+                <button class="tab-btn" data-mode="context"><i class="fas fa-sliders-h"></i> Kumanda</button>
+            </div>
+
+            <div class="top-actions">
+                <button id="btn-theme-toggle" class="icon-tool-btn" title="Açık / Koyu Tema"><i class="fas fa-moon"></i></button>
+                <button id="btn-help-modal" class="icon-tool-btn" title="Jest Rehberi"><i class="fas fa-question"></i></button>
+                <button id="btn-settings-modal" class="icon-tool-btn" title="Ayarlar"><i class="fas fa-cog"></i></button>
+                <button id="btn-fullscreen-toggle" class="icon-tool-btn" title="Tam Ekran Yatay Mod"><i class="fas fa-expand"></i></button>
+                <div id="latency-val" class="ping-badge">0ms</div>
+            </div>
+        </header>
+
+        <!-- Ana İçerik Alanı -->
+        <main class="main-area">
+            <div id="drag-status-indicator" class="drag-indicator"><i class="fas fa-lock"></i> SÜRÜKLENİYOR</div>
+
+            <!-- === 1. TOUCHPAD EKRANI === -->
+            <div id="view-touchpad" class="touchpad-view">
+                <!-- Çoklu Monitör Seçim Çubuğu -->
+                <div class="monitor-bar">
+                    <span class="mon-title"><i class="fas fa-desktop"></i> Ekran:</span>
+                    <div id="monitor-chips-container" class="monitor-chips">
+                        <!-- JS dinamik olarak monitorleri ekler -->
+                    </div>
+                </div>
+
+                <!-- Hızlı Kısayol ve Araç Çubuğu -->
+                <div class="quick-toolbar">
+                    <button id="magnifier-toggle-btn" class="tool-btn" title="Canlı Büyüteç"><i class="fas fa-search-plus"></i> Büyüteç</button>
+                    <button id="btn-voice-input" class="tool-btn" title="Sesle Yazma"><i class="fas fa-microphone"></i> Ses</button>
+                    <button id="btn-open-keyboard" class="tool-btn" title="Klavye"><i class="fas fa-keyboard"></i> Klavye</button>
+                    <button class="tool-btn" data-macro-key="ctrl+c" title="Kopyala"><i class="fas fa-copy"></i> Kopyala</button>
+                    <button class="tool-btn" data-macro-key="ctrl+v" title="Yapıştır"><i class="fas fa-paste"></i> Yapıştır</button>
+                    <button class="tool-btn" data-macro-key="ctrl+z" title="Geri Al"><i class="fas fa-undo"></i> Geri Al</button>
+                    <button class="tool-btn" data-macro-key="win+d" title="Masaüstünü Göster"><i class="fas fa-desktop"></i> Masaüstü</button>
+                    <button class="tool-btn" data-macro-key="win+shift+s" title="Ekran Alıntısı"><i class="fas fa-crop-alt"></i> Kırp</button>
+                    <button class="tool-btn" data-macro-key="win+tab" title="Görev Görünümü"><i class="fas fa-th-large"></i> Görevler</button>
+                </div>
+
+                <!-- Ana Dokunmatik Yüzey -->
+                <div class="touchpad-wrapper">
+                    <div id="touchpad-surface" class="touchpad-surface">
+                        <div class="touch-hint">
+                            <i class="fas fa-hand-pointer" style="font-size:22px; color:#444; margin-bottom:4px;"></i><br>
+                            <span>Hassas Dokunmatik Alan</span><br>
+                            <small>• 1 Parmak: Tık / Hareket &nbsp; • 2 Parmak: Sağ Tık / Kaydır &nbsp; • 3 Parmak: Ekran Değiştir</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Dikey Kaydırma Şeridi -->
+                    <div id="scroll-strip-v" class="scroll-strip">
+                        <i class="fas fa-arrows-alt-v"></i>
+                    </div>
+                </div>
+
+                <!-- Canlı İmleç Büyüteci (Floating Magnifier Loupe) -->
+                <div id="magnifier-container" class="magnifier-overlay">
+                    <div class="mag-header">
+                        <span><i class="fas fa-search"></i> İmleç Büyüteci</span>
+                        <button id="magnifier-close-btn" class="mag-close">&times;</button>
+                    </div>
+                    <canvas id="magnifier-canvas" width="160" height="160"></canvas>
+                </div>
+
+                <!-- Gizli Metin Girişi (Klavye için) -->
+                <input id="hidden-text-input" type="text" style="position:absolute; opacity:0; pointer-events:none; left:-9999px;">
+            </div>
+
+            <!-- === 2. MEDYA & SUNUM EKRANI === -->
+            <div id="view-context" class="context-view">
+                <!-- Aktif Uygulama Bilgi Kartı + Canlı Telemetri -->
+                <div class="card active-win-card">
+                    <div class="active-win-row">
+                        <span class="active-win-label">Aktif Pencere</span>
+                        <span id="context-app-title" class="active-win-title">Masaüstü</span>
+                    </div>
+                    <div id="web-system-stats" style="font-family:var(--font-mono); font-size:11px; color:var(--ink-muted);">CPU — &nbsp;•&nbsp; RAM —</div>
+                </div>
+
+                <!-- Medya Kontrolleri Kartı -->
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-music"></i> MEDYA OYNATICI</div>
+                    <div class="btn-row" style="gap:12px; margin:4px 0;">
+                        <button class="small-btn" data-media-action="prev"><i class="fas fa-backward"></i></button>
+                        <button class="round-btn" data-media-action="play_pause"><i class="fas fa-play"></i></button>
+                        <button class="small-btn" data-media-action="next"><i class="fas fa-forward"></i></button>
+                    </div>
+                    <div style="display:flex; gap:10px; align-items:center; margin-top:8px;">
+                        <button class="icon-btn" data-media-action="vol_down"><i class="fas fa-volume-down"></i></button>
+                        <input id="media-vol-slider" type="range" min="0" max="100" value="50" style="flex:1; accent-color:#2563eb;">
+                        <button class="icon-btn" data-media-action="vol_up"><i class="fas fa-volume-up"></i></button>
+                        <button class="icon-btn" data-media-action="mute" title="Sessiz"><i class="fas fa-volume-mute"></i></button>
+                    </div>
+                </div>
+
+                <!-- Sunum Kontrolleri Kartı -->
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div class="card-title"><i class="fas fa-chalkboard-teacher"></i> SUNUM KONTROLÜ (PowerPoint / PDF)</div>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <span id="pres-timer-display" style="font-size:13px; font-family:monospace; color:#10b981; font-weight:700;">00:00</span>
+                            <button id="pres-timer-toggle" class="mini-btn">Başlat</button>
+                            <button id="pres-timer-reset" class="mini-btn" style="background:#333;">Sıfırla</button>
+                        </div>
+                    </div>
+
+                    <div class="pres-grid" style="margin-top:8px;">
+                        <button class="pres-nav-btn" data-pres-action="prev">
+                            <i class="fas fa-arrow-left"></i> Önceki Slayt
+                        </button>
+                        <button class="pres-nav-btn primary" data-pres-action="next">
+                            Sonraki Slayt <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <div style="display:flex; gap:8px; margin-top:8px;">
+                        <button class="action-btn" data-pres-action="start"><i class="fas fa-play"></i> F5 Başlat</button>
+                        <button class="action-btn" data-pres-action="stop"><i class="fas fa-stop"></i> Esc Bitir</button>
+                        <button class="action-btn" data-pres-action="black"><i class="fas fa-moon"></i> Siyah Ekran</button>
+                    </div>
+                </div>
+
+                <!-- Tarayıcı & Üretkenlik Kartı -->
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-globe"></i> TARAYICI & GENEL KISAYOLLAR</div>
+                    <div class="macro-grid">
+                        <button class="action-btn" data-macro-key="alt+left"><i class="fas fa-arrow-left"></i> Geri</button>
+                        <button class="action-btn" data-macro-key="alt+right">İleri <i class="fas fa-arrow-right"></i></button>
+                        <button class="action-btn" data-macro-key="f5"><i class="fas fa-sync"></i> Yenile</button>
+                        <button class="action-btn" data-macro-key="ctrl+t"><i class="fas fa-plus"></i> Yeni Sekme</button>
+                        <button class="action-btn" data-macro-key="ctrl+w"><i class="fas fa-times"></i> Sekmeyi Kapat</button>
+                        <button class="action-btn" data-macro-key="alt+f4"><i class="fas fa-power-off"></i> Pencereyi Kapat</button>
+                    </div>
+                </div>
+
+                <!-- Pencere & Sanal Masaüstü Yönetimi -->
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-columns"></i> Pencere & Masaüstü</div>
+                    <div class="macro-grid">
+                        <button class="action-btn" data-macro-key="win+left"><i class="fas fa-align-left"></i> Sola Yasla</button>
+                        <button class="action-btn" data-macro-key="win+right"><i class="fas fa-align-right"></i> Sağa Yasla</button>
+                        <button class="action-btn" data-macro-key="win+up"><i class="fas fa-expand-arrows-alt"></i> Tam Ekran</button>
+                        <button class="action-btn" data-macro-key="win+down"><i class="fas fa-compress-arrows-alt"></i> Küçült</button>
+                        <button class="action-btn" data-macro-key="ctrl+win+left"><i class="fas fa-chevron-left"></i> Önceki Masaüstü</button>
+                        <button class="action-btn" data-macro-key="ctrl+win+right">Sonraki Masaüstü <i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <!-- Geliştirici & Kodlama Kartı -->
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-code"></i> Geliştirici & Editör</div>
+                    <div class="macro-grid">
+                        <button class="action-btn" data-macro-key="ctrl+s"><i class="fas fa-save"></i> Kaydet</button>
+                        <button class="action-btn" data-macro-key="ctrl+f"><i class="fas fa-search"></i> Bul</button>
+                        <button class="action-btn" data-macro-key="ctrl+`"><i class="fas fa-terminal"></i> Terminal</button>
+                        <button class="action-btn" data-macro-key="ctrl+/"><i class="fas fa-comment-slash"></i> Yorum</button>
+                    </div>
+                </div>
+
+                <!-- Pano Senkronizasyonu (Clipboard Sync) -->
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-clipboard"></i> Pano Paylaşımı</div>
+                    <input id="clipboard-send-input" class="apple-input" type="text" placeholder="PC'ye göndermek veya yapıştırmak istediğiniz metin / link...">
+                    <div class="macro-grid-3">
+                        <button id="btn-clip-send" class="action-btn"><i class="fas fa-paper-plane"></i> Kopyala</button>
+                        <button id="btn-clip-paste" class="action-btn"><i class="fas fa-paste"></i> Yapıştır</button>
+                        <button id="btn-clip-get" class="action-btn"><i class="fas fa-download"></i> PC'den Al</button>
+                    </div>
+                </div>
+
+                <!-- Hızlı Uygulama & Link Açıcı -->
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-rocket"></i> Hızlı Başlatıcı</div>
+                    <div class="macro-grid-3">
+                        <button class="action-btn" data-launch-app="browser"><i class="fas fa-globe"></i> Tarayıcı</button>
+                        <button class="action-btn" data-launch-app="youtube"><i class="fab fa-youtube"></i> YouTube</button>
+                        <button class="action-btn" data-launch-app="spotify"><i class="fab fa-spotify"></i> Spotify</button>
+                        <button class="action-btn" data-launch-app="explorer"><i class="fas fa-folder"></i> Dosyalar</button>
+                        <button class="action-btn" data-launch-app="taskmgr"><i class="fas fa-microchip"></i> Görevler</button>
+                        <button class="action-btn" data-launch-app="settings"><i class="fas fa-sliders-h"></i> Ayarlar</button>
+                    </div>
+                </div>
+
+                <!-- Sistem & Güç Kontrolleri -->
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-power-off"></i> Sistem & Güç</div>
+                    <div class="macro-grid-3">
+                        <button class="action-btn" data-power-action="lock"><i class="fas fa-lock"></i> Kilitle</button>
+                        <button class="action-btn" data-power-action="display_off"><i class="fas fa-moon"></i> Ekranı Kapat</button>
+                        <button class="action-btn danger" data-power-action="sleep"><i class="fas fa-bed"></i> Uyku</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Alt Tıklama Çubuğu -->
+        <footer class="bottom-bar">
+            <button id="btn-click-left" class="click-btn primary">Sol Tık</button>
+            <button id="btn-click-middle" class="click-btn">Orta Tık</button>
+            <button id="btn-drag-lock" class="click-btn"><i class="fas fa-lock"></i> Sürükle</button>
+            <button id="btn-click-right" class="click-btn">Sağ Tık</button>
+        </footer>
+
+        <!-- === AYARLAR MODAL === -->
+        <div id="modal-settings" class="modal-backdrop">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <div class="modal-title"><i class="fas fa-cog"></i> Touchpad & Sistem Ayarları</div>
+                    <button id="btn-close-settings" class="modal-close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="setting-item">
+                        <div class="setting-label-row">
+                            <span>İmleç Hassasiyeti</span>
+                            <span id="setting-sens-val" style="font-family:var(--font-mono); font-weight:700; color:var(--accent);">1.35x</span>
+                        </div>
+                        <input id="setting-sens-slider" type="range" min="0.8" max="4.0" step="0.15" value="1.35" style="width:100%; margin-top:8px;">
+                    </div>
+
+                    <div class="setting-item">
+                        <label class="setting-check-row">
+                            <input type="checkbox" id="setting-natural-scroll" checked style="accent-color:#2563eb;">
+                            <div>
+                                <strong>Doğal Kaydırma (Natural Scroll)</strong><br>
+                                <small style="color:#777;">Parmak yukarı çekildiğinde içerik yukarı kayar.</small>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="setting-item">
+                        <label class="setting-check-row">
+                            <input type="checkbox" id="setting-doubletap-drag" checked style="accent-color:#2563eb;">
+                            <div>
+                                <strong>Çift Dokunarak Sürükleme (Tap-Drag)</strong><br>
+                                <small style="color:#777;">Hızlı çift dokunup parmağı kaydırarak pencereleri taşır.</small>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="setting-item">
+                        <label class="setting-check-row">
+                            <input type="checkbox" id="setting-haptics" checked style="accent-color:#2563eb;">
+                            <div>
+                                <strong>Titreşim Geri Bildirimi (HD Haptics)</strong><br>
+                                <small style="color:#777;">Tıklamalarda ve sınır geçişlerinde dokunsal titreşim.</small>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div style="margin-top:12px; text-align:center;">
+                        <a href="/admin" target="_blank" class="admin-link-btn">
+                            <i class="fas fa-external-link-alt"></i> Masaüstü Kontrol Merkezini Aç (/admin)
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- === YARDIM & JEST REHBERİ MODAL === -->
+        <div id="modal-help" class="modal-backdrop">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <div class="modal-title"><i class="fas fa-question-circle"></i> Dokunmatik Jest Rehberi</div>
+                    <button id="btn-close-help" class="modal-close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="gesture-grid">
+                        <div class="gesture-item">
+                            <i class="fas fa-hand-point-up gesture-icon"></i>
+                            <div><strong>1 Parmak:</strong> İmleç hareketi ve dokunarak Sol Tık.</div>
+                        </div>
+                        <div class="gesture-item">
+                            <i class="fas fa-hand-peace gesture-icon"></i>
+                            <div><strong>2 Parmak Tık:</strong> Sağ Tık (Bağlam Menüsü).</div>
+                        </div>
+                        <div class="gesture-item">
+                            <i class="fas fa-arrows-alt-v gesture-icon"></i>
+                            <div><strong>2 Parmak Kaydırma:</strong> Ataletli dikey ve yatay sayfa kaydırma.</div>
+                        </div>
+                        <div class="gesture-item">
+                            <i class="fas fa-search-plus gesture-icon"></i>
+                            <div><strong>2 Parmak Kıstırma (Pinch):</strong> Yakınlaştır / Uzaklaştır (Zoom).</div>
+                        </div>
+                        <div class="gesture-item">
+                            <i class="fas fa-hand-spock gesture-icon"></i>
+                            <div><strong>3 Parmak Tık:</strong> Orta Tık (Sekme kapatma / Yeni sekmede açma).</div>
+                        </div>
+                        <div class="gesture-item">
+                            <i class="fas fa-exchange-alt gesture-icon"></i>
+                            <div><strong>3 Parmak Sağa/Sola:</strong> Ekranlar arası hızlı ışınlanma (Monitor Jump).</div>
+                        </div>
+                        <div class="gesture-item">
+                            <i class="fas fa-arrows-alt-v gesture-icon"></i>
+                            <div><strong>Sağ Kenar Şeridi:</strong> Tek parmakla mikro hassas kaydırma rayı.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- === GÜVENLİK PIN DOĞRULAMA MODAL === -->
+        <div id="modal-pin-auth" class="modal-backdrop">
+            <div class="modal-card" style="max-width:320px; text-align:center;">
+                <div class="modal-header">
+                    <div class="modal-title"><i class="fas fa-shield-alt"></i> Güvenlik PIN Doğrulaması</div>
+                </div>
+                <div class="modal-body" style="align-items:center;">
+                    <p style="color:#aaa; font-size:12px;">Bu bilgisayara bağlanmak için 4 haneli PIN kodunu girin:</p>
+                    <input id="pin-input" type="password" maxlength="6" pattern="[0-9]*" inputmode="numeric" placeholder="****" style="width:140px; text-align:center; font-size:24px; letter-spacing:8px; padding:8px; border-radius:8px; border:1px solid #3b82f6; background:#101216; color:#fff; outline:none; margin:12px 0;">
+                    <div id="pin-error-msg" style="color:#ef4444; font-size:11px; min-height:16px; margin-bottom:8px;"></div>
+                    <button id="btn-submit-pin" class="pres-nav-btn primary" style="width:100%; height:44px;">
+                        <i class="fas fa-unlock"></i> Bağlantıyı Doğrula
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Bildirimleri -->
+        <div id="toast-container" class="toast-container"></div>
+    </div>
+
+    <script src="/js/i18n.js"></script>
+    <script src="/js/haptics.js"></script>
+    <script src="/js/multi_monitor.js"></script>
+    <script src="/js/magnifier.js"></script>
+    <script src="/js/touchpad.js"></script>
+    <script src="/js/context_cards.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
