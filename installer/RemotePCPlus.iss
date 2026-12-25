@@ -1,6 +1,6 @@
-; RemotePC+ v3.0 Windows Installer (Inno Setup)
+; RemotePC+ v3.1 Windows Installer (Inno Setup)
 #define MyAppName "RemotePC+"
-#define MyAppVersion "3.0.0"
+#define MyAppVersion "3.1.0"
 #define MyAppPublisher "Semih Aydin"
 #define MyAppURL "https://github.com/semih-aydin/RemotePC-Plus"
 #define MyAppExeName "RemotePCPlus.exe"

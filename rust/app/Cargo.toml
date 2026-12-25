@@ -1,9 +1,9 @@
 [package]
 name = "server"
-version = "3.0.0"
+version = "3.1.0"
 edition = "2024"
 publish = false
-description = "RemotePC+ v3.0 — Standalone Rust PC Server & Windows System Tray"
+description = "RemotePC+ v3.1 — Standalone Rust PC Server & Windows System Tray"
 
 [[bin]]
 name = "RemotePCPlus"
