@@ -10,6 +10,10 @@
 [![Build](https://github.com/semih-aydin/RemotePC-Plus/actions/workflows/build-apk.yml/badge.svg)](https://github.com/semih-aydin/RemotePC-Plus/actions/workflows/build-apk.yml)
 [![License](https://img.shields.io/badge/License-MIT-1C1C1E?style=flat-square)](LICENSE)
 
+<br />
+
+<img src='docs/hero.png' alt='RemotePC+ Hero' width='100%' />
+
 </div>
 
 ---
@@ -31,6 +35,10 @@
 
 ## Capabilities
 
+<p align='center'>
+  <img src='docs/capabilities.png' alt='RemotePC+ Capabilities' width='100%' />
+</p>
+
 - **Precision Trackpad** — 120Hz native touch input, velocity-based acceleration, tap-to-click, double-tap drag, two-finger scroll/zoom/right-click, and three-finger middle-click & display switching.
 - **Multi-Monitor Engine** — Automatic Win32 display layout detection, per-display DPI profiles, instant display jump, and boundary magnetism.
 - **Media & Presentation Remote** — Playback, volume, slide navigation, hardware volume key mapping, and quick desktop shortcuts.
@@ -40,6 +48,10 @@
 ---
 
 ## Architecture
+
+<p align='center'>
+  <img src='docs/architecture.png' alt='RemotePC+ Architecture' width='100%' />
+</p>
 
 ```text
 RemotePC-Plus/
